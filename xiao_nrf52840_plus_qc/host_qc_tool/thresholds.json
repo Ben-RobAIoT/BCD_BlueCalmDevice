@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "target_board": "Seeed Studio XIAO nRF52840 Plus (SKU 102010672)",
+  "tier1_silicon": {
+    "expected_part": "0x00052840",
+    "expected_package": "0x00002004",
+    "expected_ram_kb": 256,
+    "expected_flash_kb": 1024,
+    "expected_code_page_size": 4096,
+    "expected_code_pages": 256,
+    "require_prodtest_done": true,
+    "warn_on_eng_sample": true
+  },
+  "tier2_clocks": {
+    "require_hfxo_running": true,
+    "require_lfxo_running": true,
+    "max_hfxo_start_us": 5000,
+    "max_lfxo_start_ms": 1500,
+    "max_abs_drift_ppm": 100.0,
+    "warn_abs_drift_ppm": 50.0
+  },
+  "tier3_compute": {
+    "cpu_mhz_min": 63.5,
+    "cpu_mhz_max": 64.5,
+    "require_fpu_enabled": true,
+    "max_ram_errors": 0,
+    "require_flash_rw_ok": true,
+    "temp_idle_min_c": 10.0,
+    "temp_idle_max_c": 65.0
+  },
+  "tier4_security": {
+    "require_aes_ccm_kat": true,
+    "require_sha256_kat": true,
+    "min_trng_shannon_entropy": 7.50,
+    "min_trng_monobit_p": 0.001,
+    "max_trng_repeat_blocks": 0
+  },
+  "tier5_qspi": {
+    "expected_jedec_id": "85 60 15",
+    "expected_size_bytes": 2097152,
+    "min_read_mbps": 2.0,
+    "require_dpd_cycle": true
+  },
+  "tier6_io_matrix": {
+    "max_gpio_stuck_count": 0,
+    "max_gpio_short_count": 0,
+    "require_i2s0_clk_gen": true,
+    "require_saadc_read_ok": true,
+    "saadc_ladder_nominal_mv": [471, 943, 1414, 1886, 2357, 2829],
+    "saadc_ladder_tolerance_pct": 10.0
+  },
+  "tier7_rf_ble": {
+    "require_2m_phy": true,
+    "require_coded_phy": true,
+    "require_ext_adv": true,
+    "require_coded_adv_ok": true,
+    "expected_tx_levels_dbm": [0, 4, 8],
+    "ble_rssi_sweep": {
+      "scan_duration_s": 3.0,
+      "min_rssi_0dbm": -88.0,
+      "min_rssi_4dbm": -84.0,
+      "min_rssi_8dbm": -80.0,
+      "min_delta_0_to_8_db": 2.0
+    }
+  },
+  "tier8_power": {
+    "require_dcdc_reg1": true,
+    "require_vbat_adc_ok": true,
+    "vbat_min_mv_when_attached": 2500,
+    "vbat_max_mv_when_attached": 4500,
+    "require_ichg_switch_ok": true,
+    "require_qspi_dpd_ready": true,
+    "max_system_off_ua": 5.0
+  }
+}

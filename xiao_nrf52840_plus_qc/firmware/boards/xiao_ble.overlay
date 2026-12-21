@@ -1,0 +1,289 @@
+/* Author: Beniot Phan (Phan Bao Tin) */
+/*
+ * Devicetree overlay for Seeed Studio XIAO nRF52840 Plus (SKU 102010672)
+ * Target board: xiao_ble/nrf52840 (NCS v2.7.x - v3.x / Zephyr HWMv2)
+ *
+ * Pinout summary:
+ *   D0  = P0.02 (AIN0)             D10 = P1.15 (SPI0_MOSI / spi2)
+ *   D1  = P0.03 (AIN1)             D11 = P0.15 (I2S_SD)
+ *   D2  = P0.28 (AIN4)             D12 = P0.19 (I2S_SCK)
+ *   D3  = P0.29 (AIN5)             D13 = P1.01 (I2S_WS)
+ *   D4  = P0.04 (I2C0_SDA / AIN2)  D14 = P0.09 (UART1_RX / GPIO)
+ *   D5  = P0.05 (I2C0_SCL / AIN3)  D15 = P0.10 (UART1_TX / GPIO)
+ *   D6  = P1.11 (UART0_TX)         D16 = P0.31 (AIN7_BAT)
+ *   D7  = P1.12 (UART0_RX)         D17 = P1.03 (SPI1_SCK / spi1)
+ *   D8  = P1.13 (SPI0_SCK / spi2)  D18 = P1.05 (SPI1_MISO / spi1)
+ *   D9  = P1.14 (SPI0_MISO / spi2) D19 = P1.07 (SPI1_MOSI / spi1)
+ *
+ * Onboard peripherals:
+ *   RGB LED (active-low): Red=P0.26, Green=P0.30, Blue=P0.06
+ *   BQ25101 CHG status:   P0.17 (active-low, open-drain)
+ *   READ_BAT_ENABLE:      P0.14 (active-low)
+ *   Charge current sel:   P0.13 (LOW=100mA, HIGH/Z=50mA)
+ *   QSPI NOR P25Q16H:     JEDEC 0x85 0x60 0x15 (2 MB)
+ */
+
+#include <zephyr/dt-bindings/adc/adc.h>
+#include <zephyr/dt-bindings/adc/nrf-saadc.h>
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/pinctrl/nrf-pinctrl.h>
+
+/ {
+	aliases {
+		qc-uart0 = &uart0;
+		qc-uart1 = &uart1;
+		qc-spi0  = &spi2;
+		qc-spi1  = &spi1;
+		qc-i2c0  = &i2c0;
+		qc-i2s0  = &i2s0;
+		qc-qspi  = &p25q16h;
+	};
+
+	zephyr,user {
+		io-channels = <&adc 0>, <&adc 1>, <&adc 2>,
+			      <&adc 3>, <&adc 4>, <&adc 5>,
+			      <&adc 7>;
+		bat-en-gpios   = <&gpio0 14 GPIO_ACTIVE_LOW>;
+		chg-stat-gpios = <&gpio0 17 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+		chg-ichg-gpios = <&gpio0 13 GPIO_ACTIVE_LOW>;
+	};
+};
+
+&pinctrl {
+	/* I2C0 on D4 (P0.04 SDA) and D5 (P0.05 SCL) */
+	i2c0_plus_default: i2c0_plus_default {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 0, 4)>,
+				<NRF_PSEL(TWIM_SCL, 0, 5)>;
+			bias-pull-up;
+		};
+	};
+
+	i2c0_plus_sleep: i2c0_plus_sleep {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 0, 4)>,
+				<NRF_PSEL(TWIM_SCL, 0, 5)>;
+			low-power-enable;
+		};
+	};
+
+	/* UART1 on D15 (P0.10 TX) and D14 (P0.09 RX) */
+	uart1_plus_default: uart1_plus_default {
+		group1 {
+			psels = <NRF_PSEL(UART_TX, 0, 10)>;
+		};
+
+		group2 {
+			psels = <NRF_PSEL(UART_RX, 0, 9)>;
+			bias-pull-up;
+		};
+	};
+
+	uart1_plus_sleep: uart1_plus_sleep {
+		group1 {
+			psels = <NRF_PSEL(UART_TX, 0, 10)>,
+				<NRF_PSEL(UART_RX, 0, 9)>;
+			low-power-enable;
+		};
+	};
+
+	/* SPI1 (Plus extra castellation header) on D17/D18/D19 */
+	spi1_plus_default: spi1_plus_default {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK,  1, 3)>,
+				<NRF_PSEL(SPIM_MISO, 1, 5)>,
+				<NRF_PSEL(SPIM_MOSI, 1, 7)>;
+		};
+	};
+
+	spi1_plus_sleep: spi1_plus_sleep {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK,  1, 3)>,
+				<NRF_PSEL(SPIM_MISO, 1, 5)>,
+				<NRF_PSEL(SPIM_MOSI, 1, 7)>;
+			low-power-enable;
+		};
+	};
+
+	/* I2S0 on D11 (P0.15 SDOUT), D12 (P0.19 SCK), D13 (P1.01 LRCK/WS) */
+	i2s0_default: i2s0_default {
+		group1 {
+			psels = <NRF_PSEL(I2S_SDOUT,  0, 15)>,
+				<NRF_PSEL(I2S_SCK_M,  0, 19)>,
+				<NRF_PSEL(I2S_LRCK_M, 1, 1)>;
+		};
+	};
+
+	i2s0_sleep: i2s0_sleep {
+		group1 {
+			psels = <NRF_PSEL(I2S_SDOUT,  0, 15)>,
+				<NRF_PSEL(I2S_SCK_M,  0, 19)>,
+				<NRF_PSEL(I2S_LRCK_M, 1, 1)>;
+			low-power-enable;
+		};
+	};
+
+	/* Move PWM0 off P0.17 (BQ25101 CHG LED) onto P0.26 (Red User LED) */
+	pwm0_plus_default: pwm0_plus_default {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 26)>;
+			nordic,invert;
+		};
+	};
+
+	pwm0_plus_sleep: pwm0_plus_sleep {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 26)>;
+			low-power-enable;
+		};
+	};
+};
+
+/* Disable i2c1 (shares instance 0x40004000 with spi1 on nRF52840) */
+&i2c1 {
+	status = "disabled";
+};
+
+/* Enable i2c0 on D4 (SDA) / D5 (SCL) */
+&i2c0 {
+	compatible = "nordic,nrf-twim";
+	status = "okay";
+	pinctrl-0 = <&i2c0_plus_default>;
+	pinctrl-1 = <&i2c0_plus_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+/* Standard header UART0 on D6 (TX) / D7 (RX) */
+&uart0 {
+	compatible = "nordic,nrf-uarte";
+	status = "okay";
+	current-speed = <115200>;
+};
+
+/* Plus castellation UART1 on D15 (TX / P0.10) / D14 (RX / P0.09) */
+&uart1 {
+	compatible = "nordic,nrf-uarte";
+	status = "okay";
+	current-speed = <115200>;
+	pinctrl-0 = <&uart1_plus_default>;
+	pinctrl-1 = <&uart1_plus_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+/* Standard header SPI0 mapped to spi2: D8/D9/D10 (P1.13/P1.14/P1.15) */
+&spi2 {
+	compatible = "nordic,nrf-spim";
+	status = "okay";
+};
+
+/* Plus castellation SPI1: D17/D18/D19 (P1.03/P1.05/P1.07) */
+&spi1 {
+	compatible = "nordic,nrf-spim";
+	status = "okay";
+	pinctrl-0 = <&spi1_plus_default>;
+	pinctrl-1 = <&spi1_plus_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+/* Plus castellation I2S0: D11/D12/D13 (P0.15/P0.19/P1.01) */
+&i2s0 {
+	compatible = "nordic,nrf-i2s";
+	status = "okay";
+	pinctrl-0 = <&i2s0_default>;
+	pinctrl-1 = <&i2s0_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+/* Free P0.17 (BQ25101 CHG status) by routing PWM0 to Red LED (P0.26) */
+&pwm0 {
+	status = "okay";
+	pinctrl-0 = <&pwm0_plus_default>;
+	pinctrl-1 = <&pwm0_plus_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+/* Puya P25Q16H 2MB QSPI NOR Flash — enable true Quad-mode read/write */
+&p25q16h {
+	readoc = "read4io";
+	writeoc = "pp4o";
+	jedec-id = [85 60 15];
+	size = <16777216>;
+	has-dpd;
+	t-enter-dpd = <3000>;
+	t-exit-dpd = <8000>;
+};
+
+/* 6 external SAADC channels (D0-D5: AIN0-AIN5) + VBAT (D16: AIN7 / P0.31) */
+&adc {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	channel@0 {
+		reg = <0>;
+		zephyr,gain = "ADC_GAIN_1_6";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 20)>;
+		zephyr,input-positive = <NRF_SAADC_AIN0>; /* D0 = P0.02 */
+		zephyr,resolution = <12>;
+	};
+
+	channel@1 {
+		reg = <1>;
+		zephyr,gain = "ADC_GAIN_1_6";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 20)>;
+		zephyr,input-positive = <NRF_SAADC_AIN1>; /* D1 = P0.03 */
+		zephyr,resolution = <12>;
+	};
+
+	channel@2 {
+		reg = <2>;
+		zephyr,gain = "ADC_GAIN_1_6";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 20)>;
+		zephyr,input-positive = <NRF_SAADC_AIN2>; /* D4 = P0.04 */
+		zephyr,resolution = <12>;
+	};
+
+	channel@3 {
+		reg = <3>;
+		zephyr,gain = "ADC_GAIN_1_6";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 20)>;
+		zephyr,input-positive = <NRF_SAADC_AIN3>; /* D5 = P0.05 */
+		zephyr,resolution = <12>;
+	};
+
+	channel@4 {
+		reg = <4>;
+		zephyr,gain = "ADC_GAIN_1_6";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 20)>;
+		zephyr,input-positive = <NRF_SAADC_AIN4>; /* D2 = P0.28 */
+		zephyr,resolution = <12>;
+	};
+
+	channel@5 {
+		reg = <5>;
+		zephyr,gain = "ADC_GAIN_1_6";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 20)>;
+		zephyr,input-positive = <NRF_SAADC_AIN5>; /* D3 = P0.29 */
+		zephyr,resolution = <12>;
+	};
+
+	channel@7 {
+		reg = <7>;
+		zephyr,gain = "ADC_GAIN_1_6";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 40)>;
+		zephyr,input-positive = <NRF_SAADC_AIN7>; /* D16 = P0.31 VBAT */
+		zephyr,resolution = <12>;
+	};
+};
+
+/* Permanently configure P0.09/P0.10 (D14/D15) as standard GPIOs / UART1 */
+&uicr {
+	nfct-pins-as-gpios;
+};

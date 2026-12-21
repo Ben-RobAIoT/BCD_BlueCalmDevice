@@ -1,0 +1,36 @@
+# Author: Beniot Phan (Phan Bao Tin)
+# Custom Kconfig options for the Seeed Studio XIAO nRF52840 Plus QC Validation Suite
+
+menu "XIAO nRF52840 Plus QC Validation Suite"
+
+config QC_JIG_LOOPBACK_MODE
+	bool "Enable external test jig loopback checks by default"
+	default n
+	help
+	  When enabled, Tier 6 (I/O Matrix) asserts strict loopback pass/fail
+	  criteria for UART0 (D6->D7), UART1 (D15->D14), SPI0 (D10->D9),
+	  SPI1 (D19->D18), and the 6-channel SAADC resistor divider ladder
+	  (D0-D5). Can also be overridden at runtime via the shell command
+	  `qc run --jig` or `qc run --nojig`.
+
+config QC_RAM_TEST_SIZE_KB
+	int "Static RAM March-C- test buffer size (KB)"
+	range 16 128
+	default 128
+	help
+	  Size in kilobytes of the statically allocated SRAM buffer tested by
+	  Tier 3 (Compute & Memory) using a 6-pass March-C- algorithm.
+	  Total nRF52840 SRAM is 256 KB; 128 KB safely leaves headroom for
+	  the Zephyr kernel, BLE controller, USB CDC-ACM, and shell stacks.
+
+config QC_BLE_SWEEP_DWELL_MS
+	int "BLE TX power sweep dwell time per step (ms)"
+	range 200 10000
+	default 1500
+	help
+	  Duration in milliseconds to hold each TX power level (0, +4, +8 dBm)
+	  during the automated Tier 7 internal sweep test.
+
+endmenu
+
+source "Kconfig.zephyr"

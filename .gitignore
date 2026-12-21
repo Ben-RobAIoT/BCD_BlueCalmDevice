@@ -1,0 +1,18 @@
+# Build outputs (nRF Connect SDK / Zephyr / CMake)
+**/build/
+build/
+
+# Python cache
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Editor / IDE settings
+.vscode/
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
